@@ -257,8 +257,13 @@ def main():
                                 "BANK_TRANSFER", "Big purchase - checked with family first")
         db.commit()
 
+        def shift_month(month, year, delta):
+            total = year * 12 + (month - 1) + delta
+            return total // 12, (total % 12) + 1
+
         month_start = date(today.year, today.month, 1)
-        prev_start = date(today.year, today.month - 1, 1)
+        py, pm = shift_month(today.month, today.year, -1)
+        prev_start = date(py, pm, 1)
 
         historical = [
             float(a)
@@ -347,7 +352,8 @@ def main():
                 user_id=user_id, category_id=cats[name], amount=amount,
                 month=today.month, year=today.year,
             ))
-        prev = date(today.year, today.month - 1, 1)
+        py, pm = shift_month(today.month, today.year, -1)
+        prev = date(py, pm, 1)
         for name, amount in (("Rent", 15000.00), ("Food", 1800.00),
                              ("Transportation", 900.00), ("Entertainment", 1500.00)):
             db.add(Budget(
@@ -356,7 +362,8 @@ def main():
             ))
 
         def next_due(day):
-            nxt = date(today.year, today.month + 1, 1)
+            ny, nm = shift_month(today.month, today.year, 1)
+            nxt = date(ny, nm, 1)
             return date(nxt.year, nxt.month, min(day, 28))
 
         recurring = [
