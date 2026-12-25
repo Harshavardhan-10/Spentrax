@@ -294,11 +294,16 @@ def main():
                 created_at=now - timedelta(hours=hours_ago),
             ))
 
+        if today.month == 12:
+            next_month_start = date(today.year + 1, 1, 1)
+        else:
+            next_month_start = date(today.year, today.month + 1, 1)
+
         aug_total = float(db.scalar(
             select(func.coalesce(func.sum(Expense.amount), 0)).where(
                 Expense.user_id == user_id,
                 Expense.expense_date >= month_start,
-                Expense.expense_date < date(today.year, today.month + 1, 1),
+                Expense.expense_date < next_month_start,
             )
         ))
         jul_total = float(db.scalar(
